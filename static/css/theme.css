@@ -1,7 +1,4 @@
-@font-face {
-  font-family: B-Nazanin;
-  src: url(fonts/BNazanin.ttf);
-}
+
 @font-face {
   font-family: ARIAL;
   src: url(fonts/arial.ttf);
@@ -11,8 +8,8 @@
   src: url(fonts/vazir-font-v16.1.0/vazir-font-v16.1.0/Vazir-Bold.eot);
 }
 @font-face {
-  font-family: PEYDA;
-  src: url(fonts/peyda-semibold.woff2);
+  font-family: B-NAZANIN;
+  src: url(../fonts/BNazanin.ttf);
 }
 :root {
   --color-primary: #5b2a86;        /* 9.6:1 on white */
@@ -46,6 +43,6 @@
   --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem;
   --space-5: 1.5rem; --space-6: 2rem; --space-7: 3rem; --space-8: 5rem;
 
-  --font-body: "PEYDA";
-  --font-display: "PEYDA";
+  --font-body: "B-NAZANIN";
+  --font-display: "B-NAZANIN";
 }

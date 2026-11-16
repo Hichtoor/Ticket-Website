@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -5,16 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>بلیت رویدادها | دانشگاه تربت حیدریه</title>
   <meta name="description" content="خرید آنلاین بلیت همایش‌ها، کنسرت‌ها، کارگاه‌ها و رویدادهای دانشگاه تربت حیدریه.">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css">
-  <link rel="icon" href="logo.png" type="image/png">
-  <link rel="stylesheet" href="theme.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="{% static 'image/logo.png' %}" type="image/png">
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
 </head>
 <body>
     <header class="site-header" id="siteHeader">
     <div class="container site-header__row">
       <a class="brand" href="#top" aria-label="دانشگاه تربت حیدریه، بلیت رویدادها">
-        <img src="logo.png" alt="dont loading..." width="46" height="41">
+        <img src="{% static 'image/logo.png' %}" alt="dont loading..." width="46" height="41">
         <span><b>دانشگاه تربت حیدریه</b><small>سامانه بلیت رویدادها</small></span>
       </a>
       <nav class="nav" aria-label="منوی اصلی">
@@ -186,6 +186,7 @@
   </aside>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="data.js"></script>
-  <script src="main.js"></script>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  <script src="{% static 'js/data.js' %}"></script>
 </body>
