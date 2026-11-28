@@ -1,0 +1,16 @@
+{% load jalali_tags ticket_tags %}
+<article class="pass">
+  <div class="pass__info">
+    <span class="tag">{{ ticket.event.category.name }}</span>
+    <h3>{{ ticket.event.title }}</h3>
+    <p class="pass__meta">
+      {{ ticket.event.starts_at|jalali_weekday }} {{ ticket.event.starts_at|jalali_day }} {{ ticket.event.starts_at|jalali_month }} {{ ticket.event.starts_at|jalali_year }}،
+      ساعت <bdi>{{ ticket.event.starts_at|time:"H:i" }}</bdi><br>{{ ticket.event.venue }}
+    </p>
+    <p class="pass__owner">دارنده بلیت: <b>{{ ticket.user.full_name }}</b></p>
+  </div>
+  <div class="pass__qr">
+    {{ ticket.code|qr_svg }}
+    <code class="ltr">{{ ticket.code }}</code>
+  </div>
+</article>

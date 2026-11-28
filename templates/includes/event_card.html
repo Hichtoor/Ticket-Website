@@ -1,0 +1,35 @@
+{% load humanize jalali_tags %}
+<article class="ticket" data-id="{{ event.pk }}" data-title="{{ event.title }}" data-category="{{ event.category.name }}" data-price="{{ event.price }}" data-left="{{ event.tickets_left }}">
+  <div class="ticket__main">
+    <div class="ticket__date" aria-hidden="true"><b>{{ event.starts_at|jalali_day }}</b><span>{{ event.starts_at|jalali_month }}</span></div>
+    <div class="ticket__body">
+      <span class="tag">{{ event.category.name }}</span>
+      <h3>{{ event.title }}</h3>
+      <p class="ticket__meta">{{ event.starts_at|jalali_weekday }}، ساعت <bdi>{{ event.starts_at|time:"H:i" }}</bdi><br>{{ event.venue }}</p>
+      {% if event.is_sold_out %}
+      <span class="ticket__left is-out">ظرفیت تکمیل شد</span>
+      {% elif event.is_low_stock %}
+      <span class="ticket__left is-low">فقط {{ event.tickets_left }} بلیت باقی مانده</span>
+      {% else %}
+      <span class="ticket__left">{{ event.tickets_left }} بلیت موجود</span>
+      {% endif %}
+    </div>
+  </div>
+  <div class="ticket__stub">
+    {% if event.price %}
+    <div class="price">{{ event.price|intcomma }} <small>تومان</small></div>
+    {% else %}
+    <div class="price is-free">رایگان</div>
+    {% endif %}
+    <div>
+      {% if event.pk in owned_event_ids %}
+      <a class="btn btn--ghost" href="{% url 'tickets:my_tickets' %}">مشاهده بلیت شما</a>
+      {% elif event.is_sold_out %}
+      <button class="btn" type="button" disabled>ناموجود</button>
+      {% else %}
+      <button class="btn" type="button" data-add>افزودن بلیت</button>
+      <button class="btn btn--ghost" type="button" data-remove-from-cart hidden>حذف از سبد</button>
+      {% endif %}
+    </div>
+  </div>
+</article>

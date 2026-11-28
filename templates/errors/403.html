@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}دسترسی ممکن نیست | دانشگاه تربت حیدریه{% endblock %}
+{% block body %}
+  {% include "includes/site_header.html" %}
+  <main class="page"><div class="container"><div class="empty">
+    <h1 class="page__title">۴۰۳</h1>
+    <p>اجازه دسترسی به این صفحه را ندارید.<br><a href="{% url 'events:home' %}">بازگشت به صفحه اصلی</a></p>
+  </div></div></main>
+  {% include "includes/site_footer.html" %}
+{% endblock %}

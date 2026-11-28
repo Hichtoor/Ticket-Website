@@ -1,0 +1,38 @@
+{% extends "accounts/auth_base.html" %}
+
+{% block title %}ورود | سامانه بلیت رویدادهای دانشگاه تربت حیدریه{% endblock %}
+
+{% block card %}
+<h2 id="authTitle">خوش آمدید</h2>
+<p class="auth__lead">برای ادامه وارد حساب کاربری خود شوید.</p>
+
+{% include "includes/messages.html" %}
+{% if form.non_field_errors %}
+<p class="form-msg form-msg--error" role="alert" dir="auto">{{ form.non_field_errors.0 }}</p>
+{% endif %}
+
+<form class="form" method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="field">
+    <label for="l-id">شماره موبایل یا ایمیل</label>
+    <input id="l-id" name="identifier" type="text" dir="ltr" autocomplete="username" placeholder="09123456789" data-digits data-rule="identifier" value="{{ form.identifier.value|default_if_none:'' }}" aria-describedby="err-identifier"{% if form.identifier.errors %} aria-invalid="true"{% endif %}>
+    <p class="error" id="err-identifier" role="alert" dir="auto">{{ form.identifier.errors.0 }}</p>
+  </div>
+  <div class="field">
+    <label for="l-pw">رمز عبور</label>
+    <div class="pw">
+      <input id="l-pw" name="password" type="password" dir="ltr" autocomplete="current-password" data-rule="password" aria-describedby="err-password"{% if form.password.errors %} aria-invalid="true"{% endif %}>
+      <button type="button" data-pw-toggle aria-controls="l-pw" aria-pressed="false">نمایش</button>
+    </div>
+    <p class="error" id="err-password" role="alert" dir="auto">{{ form.password.errors.0 }}</p>
+  </div>
+  <div class="auth__row">
+    <label><input type="checkbox" name="remember"{% if form.remember.value %} checked{% endif %}> مرا به خاطر بسپار</label>
+  </div>
+  <button class="btn btn--block" type="submit">ورود به سامانه</button>
+</form>
+
+<p class="auth__alt">حساب کاربری ندارید؟ <a href="{% url 'accounts:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">ثبت‌نام</a></p>
+<p class="auth__alt"><a href="{% url 'events:home' %}">← بازگشت به صفحه اصلی</a></p>
+{% endblock %}

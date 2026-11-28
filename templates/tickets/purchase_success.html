@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}بلیت شما رزرو شد | دانشگاه تربت حیدریه{% endblock %}
+
+{% block body %}
+  {% include "includes/site_header.html" %}
+  <main class="page page--tint">
+    <div class="container">
+      <section class="success-banner" aria-labelledby="successTitle">
+        <svg class="success-banner__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" width="56" height="56"><circle cx="12" cy="12" r="10"/><path d="m8 12.5 2.8 2.8L16 9.5"/></svg>
+        <h1 id="successTitle">بلیت شما با موفقیت رزرو شد</h1>
+        <p class="success-banner__note">جهت ورود به سالن QR code را همراه داشته باشید.</p>
+      </section>
+
+      <div class="passes">
+        {% for ticket in tickets %}
+          {% include "includes/ticket_pass.html" %}
+        {% endfor %}
+      </div>
+
+      <div class="page__actions">
+        <a class="btn" href="{% url 'tickets:my_tickets' %}">بلیت‌های من</a>
+        <a class="btn btn--ghost" href="{% url 'events:home' %}#events">بازگشت به رویدادها</a>
+      </div>
+    </div>
+  </main>
+  {% include "includes/site_footer.html" %}
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/clear-cart.js' %}"></script>{% endblock %}

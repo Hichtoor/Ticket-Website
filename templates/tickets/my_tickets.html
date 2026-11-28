@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}بلیت‌های من | دانشگاه تربت حیدریه{% endblock %}
+
+{% block body %}
+  {% include "includes/site_header.html" %}
+  <main class="page page--tint">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <h1 class="page__title">بلیت‌های من</h1>
+          <p>هنگام ورود به سالن، QR code بلیت را همراه داشته باشید.</p>
+        </div>
+      </div>
+
+      {% if tickets %}
+      <div class="passes">
+        {% for ticket in tickets %}
+          {% include "includes/ticket_pass.html" %}
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty">
+        <p>هنوز بلیتی نگرفته‌اید.<br><a href="{% url 'events:home' %}#events">مشاهده رویدادها</a></p>
+      </div>
+      {% endif %}
+    </div>
+  </main>
+  {% include "includes/site_footer.html" %}
+{% endblock %}

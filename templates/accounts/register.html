@@ -1,0 +1,47 @@
+{% extends "accounts/auth_base.html" %}
+
+{% block title %}ثبت‌نام | سامانه بلیت رویدادهای دانشگاه تربت حیدریه{% endblock %}
+
+{% block card %}
+<h2 id="authTitle">ثبت‌نام</h2>
+<p class="auth__lead">برای خرید بلیت یک حساب کاربری بسازید.</p>
+
+{% include "includes/messages.html" %}
+
+<form class="form" method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="field">
+    <label for="r-name">نام و نام خانوادگی</label>
+    <input id="r-name" name="full_name" type="text" autocomplete="name" data-rule="name" value="{{ form.full_name.value|default_if_none:'' }}" aria-describedby="err-full_name"{% if form.full_name.errors %} aria-invalid="true"{% endif %}>
+    <p class="error" id="err-full_name" role="alert" dir="auto">{{ form.full_name.errors.0 }}</p>
+  </div>
+  <div class="field">
+    <label for="r-phone">شماره موبایل</label>
+    <input id="r-phone" name="phone" type="tel" inputmode="numeric" maxlength="11" dir="ltr" autocomplete="tel" placeholder="09123456789" data-digits data-rule="phone" value="{{ form.phone.value|default_if_none:'' }}" aria-describedby="err-phone"{% if form.phone.errors %} aria-invalid="true"{% endif %}>
+    <p class="error" id="err-phone" role="alert" dir="auto">{{ form.phone.errors.0 }}</p>
+  </div>
+  <div class="field">
+    <label for="r-email">ایمیل (اختیاری)</label>
+    <input id="r-email" name="email" type="email" dir="ltr" autocomplete="email" data-rule="email" value="{{ form.email.value|default_if_none:'' }}" aria-describedby="err-email"{% if form.email.errors %} aria-invalid="true"{% endif %}>
+    <p class="error" id="err-email" role="alert" dir="auto">{{ form.email.errors.0 }}</p>
+  </div>
+  <div class="field">
+    <label for="r-pw1">رمز عبور</label>
+    <div class="pw">
+      <input id="r-pw1" name="password1" type="password" dir="ltr" autocomplete="new-password" data-rule="password-new" aria-describedby="err-password1"{% if form.password1.errors %} aria-invalid="true"{% endif %}>
+      <button type="button" data-pw-toggle aria-controls="r-pw1" aria-pressed="false">نمایش</button>
+    </div>
+    <p class="error" id="err-password1" role="alert" dir="auto">{{ form.password1.errors.0 }}</p>
+  </div>
+  <div class="field">
+    <label for="r-pw2">تکرار رمز عبور</label>
+    <input id="r-pw2" name="password2" type="password" dir="ltr" autocomplete="new-password" data-rule="password-confirm" aria-describedby="err-password2"{% if form.password2.errors %} aria-invalid="true"{% endif %}>
+    <p class="error" id="err-password2" role="alert" dir="auto">{{ form.password2.errors.0 }}</p>
+  </div>
+  <button class="btn btn--block" type="submit">ساخت حساب کاربری</button>
+</form>
+
+<p class="auth__alt">قبلاً ثبت‌نام کرده‌اید؟ <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">ورود</a></p>
+<p class="auth__alt"><a href="{% url 'events:home' %}">← بازگشت به صفحه اصلی</a></p>
+{% endblock %}

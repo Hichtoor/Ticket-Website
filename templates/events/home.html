@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block meta %}<meta name="description" content="خرید آنلاین بلیت همایش‌ها، کنسرت‌ها، کارگاه‌ها و رویدادهای دانشگاه تربت حیدریه.">{% endblock %}
+
+{% block body %}
+  {% include "includes/site_header.html" with show_cart=True %}
+
+  <main id="top">
+    {% if messages %}
+    <div class="container flash-wrap">{% include "includes/messages.html" %}</div>
+    {% endif %}
+
+    <!-- Hero: pitch on the right, nearest upcoming event on the left -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="container hero__grid">
+        <div>
+          <p class="hero__eyebrow">رویدادهای نیم‌سال تحصیلی پیش‌رو</p>
+          <h1 id="heroTitle">بلیت <em>رویدادهای</em> دانشگاه را همین‌جا بگیرید</h1>
+          <p class="hero__lead">از همایش‌های علمی تا شب‌های موسیقی و مسابقات ورزشی؛ بلیت را آنلاین رزرو کنید و بدون صف، با QR code وارد سالن شوید.</p>
+          <div class="hero__actions">
+            <a class="btn" href="#events">مشاهده رویدادها</a>
+            <a class="btn btn--ghost" href="#how">نحوه خرید</a>
+          </div>
+        </div>
+        {% if featured_event %}
+        <div class="hero__panel">
+          <svg class="hero__pattern" aria-hidden="true" focusable="false">
+            <defs>
+              <pattern id="khatam" width="56" height="56" patternUnits="userSpaceOnUse">
+                <rect x="14" y="14" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                <rect x="14" y="14" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" transform="rotate(45 28 28)"/>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#khatam)"/>
+          </svg>
+          <p class="hero__label">نزدیک‌ترین رویداد</p>
+          {% include "includes/event_card.html" with event=featured_event %}
+          <div class="countdown" data-countdown="{{ featured_event.starts_at|date:'c' }}" role="timer" aria-label="زمان باقی‌مانده تا رویداد">
+            <div><b data-cd="d">00</b><span>روز</span></div>
+            <div><b data-cd="h">00</b><span>ساعت</span></div>
+            <div><b data-cd="m">00</b><span>دقیقه</span></div>
+            <div><b data-cd="s">00</b><span>ثانیه</span></div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <!-- Events -->
+    <section class="section section--tint" id="events" aria-labelledby="eventsTitle">
+      <div class="container">
+        <div class="section__head">
+          <div>
+            <h2 id="eventsTitle">رویدادهای در حال فروش</h2>
+            <p>رویداد موردنظر را پیدا کنید و بلیت را به سبد اضافه کنید.</p>
+          </div>
+        </div>
+        <div class="toolbar">
+          <div class="chips" id="chips" role="group" aria-label="دسته‌بندی رویدادها">
+            <button class="chip" type="button" data-cat="all" aria-pressed="true">همه رویدادها</button>
+            {% for category in categories %}
+            <button class="chip" type="button" data-cat="{{ category.name }}" aria-pressed="false">{{ category.name }}</button>
+            {% endfor %}
+          </div>
+          <label class="sr-only" for="search">جستجوی رویداد</label>
+          <input class="search" id="search" type="search" placeholder="جستجوی رویداد، مکان یا دسته…" autocomplete="off">
+        </div>
+        <div class="grid" id="eventGrid">
+          {% for event in events %}
+            {% include "includes/event_card.html" %}
+          {% endfor %}
+        </div>
+        <div class="empty" id="emptyState" hidden>
+          <p>رویدادی با این مشخصات پیدا نشد.<br>عبارت دیگری را جستجو کنید یا دسته «همه رویدادها» را انتخاب کنید.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bold purple section: steps + numbers -->
+    <section class="bold" id="how" aria-labelledby="howTitle">
+      <div class="container">
+        <h2 id="howTitle">خرید بلیت در سه قدم</h2>
+        <ol class="steps">
+          <li><b>رویداد را انتخاب کنید</b><p>از میان همایش‌ها، کنسرت‌ها و کارگاه‌ها، رویداد موردنظرتان را پیدا کنید.</p></li>
+          <li><b>بلیت را به سبد بیفزایید</b><p>از هر رویداد فقط یک بلیت می‌توانید بگیرید؛ برای خرید لازم است وارد حساب کاربری شوید.</p></li>
+          <li><b>خرید را تأیید کنید</b><p>دکمه خرید را بزنید و QR code بلیتتان را برای ورود به سالن دریافت کنید.</p></li>
+        </ol>
+        <div class="stats">
+          <div><b>+۱۲</b><span>رویداد در هر نیم‌سال</span></div>
+          <div><b>+۳,۰۰۰</b><span>صندلی در سالن‌های دانشگاه</span></div>
+          <div><b>۲۴ ساعته</b><span>ثبت‌نام آنلاین</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faqTitle">
+      <div class="container">
+        <div class="section__head"><h2 id="faqTitle">پرسش‌های متداول</h2></div>
+        <div class="faq">
+          <details><summary>بلیت را چگونه تحویل می‌گیرم؟</summary><p>پس از خرید، بلیت شما همراه با QR code نمایش داده می‌شود و همیشه در بخش «بلیت‌های من» در دسترس است. هنگام ورود به سالن، QR code را همراه داشته باشید.</p></details>
+          <details><summary>آیا دانشجویان تخفیف دارند؟</summary><p>برای برخی رویدادها تخفیف ویژه دانشجویان اعمال می‌شود. جزئیات در توضیحات هر رویداد اعلام خواهد شد.</p></details>
+          <details><summary>امکان لغو یا استرداد بلیت وجود دارد؟</summary><p>تا ۴۸ ساعت پیش از شروع رویداد می‌توانید با واحد پشتیبانی تماس بگیرید و درخواست لغو ثبت کنید.</p></details>
+          <details><summary>اگر ظرفیت رویداد تکمیل شود چه می‌شود؟</summary><p>رویدادهای تکمیل‌شده با برچسب «ناموجود» نمایش داده می‌شوند. در صورت آزاد شدن صندلی، وضعیت به‌روز می‌شود.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  {% include "includes/site_footer.html" %}
+  {% include "includes/cart_drawer.html" %}
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Cart line template (cloned by main.js) -->
+  <template id="cartLineTpl">
+    <div class="line"><div><b data-line-title></b><small data-line-sub></small></div><button type="button" data-remove>حذف</button></div>
+  </template>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/main.js' %}"></script>{% endblock %}

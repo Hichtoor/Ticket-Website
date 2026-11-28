@@ -1,0 +1,34 @@
+{% load static %}
+<header class="site-header" id="siteHeader">
+  <div class="container site-header__row">
+    <a class="brand" href="{% url 'events:home' %}" aria-label="دانشگاه تربت حیدریه، بلیت رویدادها">
+      <img src="{% static 'images/logo.png' %}" alt="" width="46" height="41">
+      <span><b>دانشگاه تربت حیدریه</b><small>سامانه بلیت رویدادها</small></span>
+    </a>
+    <nav class="nav" aria-label="منوی اصلی">
+      <a href="{% url 'events:home' %}#events">رویدادها</a>
+      <a href="{% url 'events:home' %}#how">نحوه خرید</a>
+      <a href="{% url 'events:home' %}#faq">پرسش‌های متداول</a>
+      <a href="{% url 'events:home' %}#contact">تماس</a>
+    </nav>
+    {% if user.is_authenticated %}
+    <a class="btn btn--ghost login-btn" href="{% url 'tickets:my_tickets' %}">بلیت‌های من</a>
+    <form class="inline-form" method="post" action="{% url 'accounts:logout' %}">
+      {% csrf_token %}
+      <button class="btn btn--ghost login-btn" type="submit">خروج</button>
+    </form>
+    {% else %}
+    <a class="btn btn--ghost login-btn" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" width="18" height="18"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      ورود
+    </a>
+    {% endif %}
+    {% if show_cart %}
+    <button class="cart-btn" id="cartBtn" aria-expanded="false" aria-controls="cartDrawer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9a2 2 0 0 0 0 6v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3a2 2 0 0 1 0-6V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1z"/><path d="M14 5v14" stroke-dasharray="2 3"/></svg>
+      سبد بلیت
+      <span class="cart-btn__count" id="cartCount">0</span>
+    </button>
+    {% endif %}
+  </div>
+</header>

@@ -1,0 +1,30 @@
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <div class="drawer__head">
+    <h2 id="drawerTitle">سبد بلیت</h2>
+    <button class="drawer__close" id="drawerClose" aria-label="بستن سبد">×</button>
+  </div>
+  <div class="drawer__body">
+    <div class="empty" id="cartEmpty"><p>سبد بلیت شما خالی است.<br>از فهرست رویدادها بلیت اضافه کنید.</p></div>
+
+    <div id="cartFilled" hidden>
+      <div id="cartLines"></div>
+      <div class="total"><span>جمع بلیت‌ها</span><span id="cartTotal"></span></div>
+
+      {% if user.is_authenticated %}
+      <form class="form" id="purchaseForm" method="post" action="{% url 'tickets:purchase' %}">
+        {% csrf_token %}
+        <p class="buyer">خریدار: <b>{{ user.full_name }}</b> <bdi class="ltr">{{ user.phone }}</bdi></p>
+        <div id="cartInputs"></div>
+        <button class="btn btn--block" type="submit">خرید بلیت</button>
+      </form>
+      {% else %}
+      <p class="login-note">برای خرید بلیت ابتدا وارد حساب کاربری خود شوید. بلیت‌های انتخاب‌شده در سبد می‌مانند.</p>
+      <div class="form">
+        <a class="btn btn--block" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">ورود و ادامه خرید</a>
+        <a class="btn btn--ghost btn--block" href="{% url 'accounts:register' %}?next={{ request.get_full_path|urlencode }}">ثبت‌نام</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</aside>

@@ -1,16 +1,8 @@
-
-@font-face {
-  font-family: ARIAL;
-  src: url(fonts/arial.ttf);
-}
-@font-face {
-  font-family: VAZIR;
-  src: url(fonts/vazir-font-v16.1.0/vazir-font-v16.1.0/Vazir-Bold.eot);
-}
-@font-face {
-  font-family: B-NAZANIN;
-  src: url(../fonts/BNazanin.ttf);
-}
+/* ==========================================================
+   theme.css — white & purple theme, University of Torbat-e Heydarieh
+   Every color, font, radius and shadow lives here. Swap this file
+   (or add [data-theme] blocks) to re-skin the page.
+   ========================================================== */
 :root {
   --color-primary: #5b2a86;        /* 9.6:1 on white */
   --color-primary-dark: #3a1560;
@@ -43,6 +35,6 @@
   --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem;
   --space-5: 1.5rem; --space-6: 2rem; --space-7: 3rem; --space-8: 5rem;
 
-  --font-body: "B-NAZANIN";
-  --font-display: "B-NAZANIN";
+  --font-body: "Vazirmatn", Tahoma, "Segoe UI", sans-serif;
+  --font-display: "Vazirmatn", Tahoma, "Segoe UI", sans-serif;
 }

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static humanize jalali_tags %}
+
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/auth.css' %}">{% endblock %}
+
+{% block body %}
+<div class="auth">
+  <aside class="auth__side">
+    <svg class="hero__pattern" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="khatam" width="56" height="56" patternUnits="userSpaceOnUse">
+          <rect x="14" y="14" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <rect x="14" y="14" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" transform="rotate(45 28 28)"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#khatam)"/>
+    </svg>
+
+    <div class="auth__brand">
+      <img src="{% static 'images/logo-white.png' %}" alt="" width="51" height="45">
+      <div><b>دانشگاه تربت حیدریه</b><small>سامانه بلیت رویدادها</small></div>
+    </div>
+
+    <div class="auth__pitch">
+      <h1>رویدادهای دانشگاه را <em>از دست ندهید</em></h1>
+      <p>وارد شوید تا بلیت همایش‌ها، کنسرت‌ها و کارگاه‌ها را بدون صف رزرو کنید و QR code ورود به سالن را دریافت کنید.</p>
+    </div>
+
+    <div class="stack" aria-hidden="true">
+      {% for event in showcase_events %}
+      <div class="mini">
+        <div class="mini__date"><b>{{ event.starts_at|jalali_day }}</b>{{ event.starts_at|jalali_month }}</div>
+        <div class="mini__text"><b>{{ event.title }}</b><small>{{ event.category.name }} · {{ event.starts_at|time:"H:i" }}</small></div>
+        <div class="mini__price">{% if event.price %}{{ event.price|intcomma }}{% else %}رایگان{% endif %}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </aside>
+
+  <main class="auth__main">
+    <section class="auth__card" aria-labelledby="authTitle">
+      {% block card %}{% endblock %}
+    </section>
+  </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}<script src="{% static 'js/auth.js' %}"></script>{% endblock %}
