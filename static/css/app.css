@@ -1,0 +1,42 @@
+/* app.css — additions for the Django backend. Uses only tokens from theme.css */
+
+/* header: logout form sits inline with the other header buttons */
+.inline-form{display:inline-flex;margin:0}
+
+/* flash messages (Django messages framework) */
+.flash-wrap{padding-block-start:var(--space-4)}
+.flash-list{display:grid;gap:var(--space-2);margin:0 0 var(--space-4);padding:0;list-style:none}
+.flash{padding:var(--space-3) var(--space-4);border-radius:var(--radius-sm);background:var(--color-primary-soft);color:var(--color-primary-dark);font-weight:600}
+.flash--success{background:#e4f3ea;color:var(--color-success)}
+.flash--error{background:#fdecea;color:var(--color-danger)}
+.form-msg--error{background:#fdecea;color:var(--color-danger)}
+
+/* cart drawer additions */
+.buyer{color:var(--color-text-muted);font-size:.92rem}
+.login-note{margin-block-end:var(--space-4);color:var(--color-text-muted)}
+
+/* generic inner page */
+.page{padding-block:var(--space-7) var(--space-8);min-height:60vh}
+.page--tint{background:var(--color-surface-alt)}
+.page__title{font-size:clamp(1.7rem,4vw,2.5rem);color:var(--color-primary-dark)}
+.page__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-3);margin-block-start:var(--space-6)}
+
+/* purchase success banner */
+.success-banner{display:grid;justify-items:center;gap:var(--space-3);margin-block-end:var(--space-6);padding:var(--space-6) var(--space-5);border-radius:var(--radius-lg);background:var(--color-surface);box-shadow:var(--shadow-md);text-align:center}
+.success-banner__icon{color:var(--color-success)}
+.success-banner h1{font-size:clamp(1.6rem,4vw,2.3rem);color:var(--color-primary-dark)}
+.success-banner__note{font-size:1.1rem;font-weight:700;color:var(--color-primary)}
+
+/* ticket pass with QR code */
+.passes{display:grid;gap:var(--space-5);grid-template-columns:repeat(auto-fit,minmax(18rem,24rem));justify-content:center}
+.pass{--notch:var(--color-surface-alt);display:flex;flex-direction:column;border-radius:var(--radius-md);background:var(--color-surface);box-shadow:var(--shadow-md)}
+.pass__info{display:grid;gap:var(--space-2);padding:var(--space-5)}
+.pass__info h3{font-size:1.2rem;color:var(--color-primary-dark)}
+.pass__meta,.pass__owner{color:var(--color-text-muted);font-size:.92rem}
+.pass__owner b{color:var(--color-text)}
+.pass__qr{position:relative;display:grid;justify-items:center;gap:var(--space-3);padding:var(--space-5);border-block-start:2px dashed var(--color-border)}
+.pass__qr::before,.pass__qr::after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--notch)}
+.pass__qr::before{inset-inline-start:-10px}
+.pass__qr::after{inset-inline-end:-10px}
+.pass__qr .qr-code{width:min(100%,13rem);height:auto;aspect-ratio:1;border:1px solid var(--color-border);border-radius:var(--radius-sm)}
+.pass__qr code{max-width:100%;overflow-wrap:anywhere;color:var(--color-text-muted);font-size:.78rem;text-align:center}

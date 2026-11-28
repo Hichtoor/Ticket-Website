@@ -1,56 +1,79 @@
-/* main.js — behavior only. All content (events, prices, text) lives in home.html.
+/* main.js — behavior only. All content (events, prices, text) is rendered by Django.
    Each .ticket carries data-id, data-title, data-category, data-price, data-left.
-   Backend hook: window.submitOrder(order) */
+   One ticket per event: the cart is a list of event ids, kept in localStorage so it
+   survives the trip to the login page. The server re-validates every purchase. */
 (function () {
   "use strict";
-  var MAX_PER_ORDER = 6;
+  var STORAGE_KEY = "th_ticket_cart";
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var money = function (n) { return n ? n.toLocaleString("en-US") + " تومان" : "رایگان"; };
 
   /* ---------- read event info from the markup ---------- */
-  var info = {}; // id -> {title, price, left}
+  var info = {}; // id -> {title, price, buyable}
   $$(".ticket[data-id]").forEach(function (t) {
-    if (!info[t.dataset.id]) info[t.dataset.id] = { title: t.dataset.title, price: +t.dataset.price, left: +t.dataset.left };
+    var id = t.dataset.id;
+    if (!info[id]) info[id] = { title: t.dataset.title, price: +t.dataset.price, buyable: false };
+    if ($("[data-add]", t)) info[id].buyable = true;
   });
-  var maxFor = function (id) { return Math.min(MAX_PER_ORDER, info[id].left); };
-  var cart = {}; // id -> qty
 
-  /* ---------- sync every ticket's button/stepper with the cart ---------- */
+  /* ---------- cart (array of event ids) ---------- */
+  function load() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return Array.isArray(raw) ? raw.map(String) : [];
+    } catch (e) { return []; }
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cart)); } catch (e) { /* ignore */ }
+  }
+  // drop stale entries: unknown, sold out, or already purchased events
+  var cart = load().filter(function (id, i, all) {
+    return info[id] && info[id].buyable && all.indexOf(id) === i;
+  });
+  save();
+
+  var inCart = function (id) { return cart.indexOf(id) !== -1; };
+  function total() { return cart.reduce(function (s, id) { return s + info[id].price; }, 0); }
+
+  /* ---------- sync every ticket's buttons with the cart ---------- */
   function syncCards() {
     $$(".ticket[data-id]").forEach(function (t) {
-      var add = $("[data-add]", t), stepper = $(".stepper", t);
-      if (!add || !stepper) return; // sold out
-      var q = cart[t.dataset.id] || 0;
-      add.hidden = q > 0; stepper.hidden = q === 0;
-      $("[data-qty]", t).textContent = q;
-      $("[data-inc]", t).disabled = q >= maxFor(t.dataset.id);
+      var add = $("[data-add]", t), rm = $("[data-remove-from-cart]", t);
+      if (!add || !rm) return; // sold out or already purchased
+      var on = inCart(t.dataset.id);
+      add.hidden = on; rm.hidden = !on;
     });
-  }
-  function count() { return Object.keys(cart).reduce(function (n, id) { return n + cart[id]; }, 0); }
-  function total() { return Object.keys(cart).reduce(function (s, id) { return s + info[id].price * cart[id]; }, 0); }
-
-  function setQty(id, q) {
-    q = Math.max(0, Math.min(q, maxFor(id)));
-    if (q) cart[id] = q; else delete cart[id];
-    syncCards(); renderCart();
-    var badge = $("#cartCount"); badge.textContent = count();
-    badge.classList.remove("bump"); void badge.offsetWidth; badge.classList.add("bump");
   }
 
   function renderCart() {
-    var ids = Object.keys(cart), tpl = $("#cartLineTpl"), box = $("#cartLines");
-    $("#cartEmpty").hidden = ids.length > 0;
-    $("#cartFilled").hidden = ids.length === 0;
+    var tpl = $("#cartLineTpl"), box = $("#cartLines"), inputs = $("#cartInputs");
+    $("#cartEmpty").hidden = cart.length > 0;
+    $("#cartFilled").hidden = cart.length === 0;
     box.textContent = "";
-    ids.forEach(function (id) {
+    if (inputs) inputs.textContent = "";
+    cart.forEach(function (id) {
       var row = tpl.content.cloneNode(true);
       $("[data-line-title]", row).textContent = info[id].title;
-      $("[data-line-sub]", row).textContent = cart[id] + " × " + money(info[id].price);
+      $("[data-line-sub]", row).textContent = money(info[id].price);
       $("[data-remove]", row).dataset.remove = id;
       box.appendChild(row);
+      if (inputs) {
+        var hidden = document.createElement("input");
+        hidden.type = "hidden"; hidden.name = "event_ids"; hidden.value = id;
+        inputs.appendChild(hidden);
+      }
     });
     $("#cartTotal").textContent = money(total());
+    $("#cartCount").textContent = cart.length;
+  }
+
+  function setInCart(id, on) {
+    var i = cart.indexOf(id);
+    if (on && i === -1) cart.push(id);
+    if (!on && i !== -1) cart.splice(i, 1);
+    save(); syncCards(); renderCart();
+    var badge = $("#cartCount"); badge.classList.remove("bump"); void badge.offsetWidth; badge.classList.add("bump");
   }
 
   /* ---------- filter chips + search (cards stay in the HTML, just hidden) ---------- */
@@ -96,55 +119,22 @@
     var b = ev.target.closest("button"); if (!b) return;
     var card = b.closest(".ticket[data-id]"), id = card && card.dataset.id;
     if (b.hasAttribute("data-add") && card) {
-      setQty(id, 1); toast("بلیت به سبد اضافه شد");
-      var inc = $("[data-inc]", card); if (inc) inc.focus();
-    } else if (b.hasAttribute("data-inc") && card) setQty(id, (cart[id] || 0) + 1);
-    else if (b.hasAttribute("data-dec") && card) {
-      setQty(id, (cart[id] || 0) - 1);
-      var next = cart[id] ? $("[data-dec]", card) : $("[data-add]", card); if (next) next.focus();
-    } else if (b.dataset.remove) setQty(b.dataset.remove, 0);
+      setInCart(id, true); toast("بلیت به سبد اضافه شد");
+      var rm = $("[data-remove-from-cart]", card); if (rm) rm.focus();
+    } else if (b.hasAttribute("data-remove-from-cart") && card) {
+      setInCart(id, false);
+      var add = $("[data-add]", card); if (add) add.focus();
+    } else if (b.dataset.remove) setInCart(b.dataset.remove, false);
     else if (b.dataset.cat) {
       filter.cat = b.dataset.cat;
       $$("#chips .chip").forEach(function (c) { c.setAttribute("aria-pressed", c === b); });
       applyFilter();
     } else if (b.id === "cartBtn") openDrawer();
-    else if (b.id === "drawerClose" || b.id === "successClose") closeDrawer();
+    else if (b.id === "drawerClose") closeDrawer();
   });
   overlay.addEventListener("click", closeDrawer);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDrawer(); });
   window.addEventListener("scroll", function () { $("#siteHeader").classList.toggle("is-scrolled", window.scrollY > 8); }, { passive: true });
-
-  /* ---------- checkout form (front-end validation only) ---------- */
-  var rules = {
-    name: function (v) { return v.trim().length >= 3 ? "" : "نام و نام خانوادگی را کامل وارد کنید."; },
-    phone: function (v) { return /^09\d{9}$/.test(v.trim()) ? "" : "شماره موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد."; },
-    email: function (v) { return !v.trim() || /^\S+@\S+\.\S+$/.test(v.trim()) ? "" : "ایمیل واردشده معتبر نیست."; }
-  };
-  function validateField(input) {
-    var msg = rules[input.name](input.value);
-    input.setAttribute("aria-invalid", msg ? "true" : "false");
-    $("#err-" + input.name).textContent = msg;
-    return !msg;
-  }
-  var form = $("#checkoutForm");
-  form.addEventListener("blur", function (e) { if (e.target.name) validateField(e.target); }, true);
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var inputs = $$("input", form);
-    if (!inputs.map(validateField).every(Boolean)) {
-      inputs.filter(function (i) { return i.getAttribute("aria-invalid") === "true"; })[0].focus(); return;
-    }
-    var order = {
-      customer: { name: form.name.value.trim(), phone: form.phone.value.trim(), email: form.email.value.trim() },
-      items: Object.keys(cart).map(function (id) { return { id: id, qty: cart[id] }; }),
-      total: total()
-    };
-    if (typeof window.submitOrder === "function") window.submitOrder(order); // backend plug-in point
-    $("#orderCode").textContent = "TH-" + Math.random().toString(36).slice(2, 8).toUpperCase();
-    $("#cartFilled").hidden = true; $("#orderSuccess").hidden = false;
-    cart = {}; $("#cartCount").textContent = 0; syncCards(); form.reset();
-  });
-  $("#successClose").addEventListener("click", function () { $("#orderSuccess").hidden = true; renderCart(); });
 
   /* ---------- init ---------- */
   syncCards(); renderCart(); applyFilter(); tick(); setInterval(tick, 1000);
