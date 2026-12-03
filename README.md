@@ -2,7 +2,7 @@
 
 A Django backend for the University of Torbat-e Heydarieh event ticket site. Visitors browse upcoming events, add tickets to a cart, sign in, and reserve them. After a purchase the user sees a confirmation page with a QR code to present at the venue entrance.
 
-Built with Django and SQLite on top of plain HTML/CSS/JS templates (Django templates, no REST API, no frontend framework).
+
 
 ## Features
 
